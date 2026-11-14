@@ -1,6 +1,6 @@
 [project]
 name = "mango-flow"
-version = "0.2.2"
+version = "0.2.3"
 description = "Add your description here"
 readme = "README.md"
 authors = [
@@ -13,7 +13,7 @@ dependencies = [
     "flask>=3.1.3",
     "humanize>=4.13.0",
     "jsonlines>=4.0.0",
-    "mango-lib",
+    "mango-lib >= 0.3.0",
     "multidict>=6.7.1",
     "pydantic>=2.13.4",
     "python-irodsclient>=3.2.0",
@@ -37,6 +37,3 @@ flow = "mango_flow.cli:register"
 exiftool = [
     "pyexiftool>=0.5.6",
 ]
-
-[tool.uv.sources]
-mango-lib = { git = "https://github.com/kuleuven/mango-lib", branch = "development" }

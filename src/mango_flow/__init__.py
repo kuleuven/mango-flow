@@ -142,8 +142,8 @@ def mango_flow_noop(self, *args, **kwargs):
     logger.info(f"mango_flow_noop: {args=}, {kwargs=}")
 
 
-def get_celery_app() -> celery.Celery:
-    beat_schedule = {
+def get_celery_app(extra_beats = {}) -> celery.Celery:
+    beat_schedules = {
         "heartbeat-300-seconds": {
             "task": "mango_flow.schedule.heartbeat",
             "schedule": 3600.0,
@@ -153,7 +153,9 @@ def get_celery_app() -> celery.Celery:
     mango_global_config_file_name = os.environ.get("MANGO_FLOW_GLOBAL_CONFIG", None)
 
     if mango_global_config_file_name:
-        beat_schedule |= get_beat_configs_from_global_file(mango_global_config_file_name)
+        beat_schedules |= get_beat_configs_from_global_file(mango_global_config_file_name)
+    
+    beat_schedules |= extra_beats
 
     task_routes = {}
     task_routes_file = os.environ.get("MANGO_FLOW_TASK_ROUTES", None)
@@ -180,7 +182,7 @@ def get_celery_app() -> celery.Celery:
         broker_channel_error_retry=True,
         worker_concurrency=2,
         beat_max_loop_interval=10,  # seconds
-        beat_schedule=beat_schedule,
+        beat_schedule=beat_schedules,
         result_extended=True,
         task_track_started=True,
         worker_send_task_events=True,
@@ -193,7 +195,7 @@ def get_celery_app() -> celery.Celery:
         "retry_period": -1,
     })
 
-    mango_flow.conf.beat_schedule = beat_schedule
+    mango_flow.conf.beat_schedule = beat_schedules
 
     return mango_flow
 
