@@ -148,6 +148,7 @@ def monitor_subtree(
     item_type = kwargs.pop("item_type", "data_object")
     monitoring_offset = max(int(monitoring_offset), 0)
     path_input_mode = kwargs.pop("path_input_mode", "single")
+    use_creation_time = kwargs.pop("use_creation_time", False)
     try:
         irods_session = get_zone_operator_session(zone) # use operator here
     except Exception as e:
@@ -195,6 +196,7 @@ def monitor_subtree(
             modified_mode="data_object",
             modified_since=modified_since,
             max_age=max_age,
+            use_creation_time=use_creation_time
         )
     elif item_type == "collection":
         item_paths = get_modified_collection_paths(
@@ -202,6 +204,7 @@ def monitor_subtree(
             subtree=subtree,
             modified_since=modified_since,
             max_age=max_age,
+            use_creation_time=use_creation_time
         )
     # Cannot use metadata modified,
     #  item_paths += get_modified_data_object_paths(
