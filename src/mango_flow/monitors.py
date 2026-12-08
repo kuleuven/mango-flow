@@ -146,14 +146,16 @@ def monitor_subtree(
     zone = path.parts[1]
     item_type = kwargs.pop("item_type", "data_object")
     monitoring_offset = max(int(monitoring_offset), 0)
+    client_user = kwargs.get("client_user", None)
     path_input_mode = kwargs.pop("path_input_mode", "single")
     use_creation_time = kwargs.pop("use_creation_time", False)
     try:
-        irods_session = get_zone_operator_session(zone) # use operator here
+        irods_session = get_zone_operator_session(zone, client_user=client_user)
     except Exception as e:
         return str(e)
+    operator_session = get_zone_operator_session(zone)  # use operator here
 
-    subtree_as_collection = irods_session.collections.get(subtree)
+    subtree_as_collection = operator_session.collections.get(subtree)
     wf_action_hash = hashlib.md5(wf_action.encode()).hexdigest()
     previous_run_marker_name = f"mf.monitor_subtree.{wf_action_hash}"
     previous_run_marker_unit = f"{wf_action}"
