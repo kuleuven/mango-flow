@@ -149,7 +149,7 @@ def monitor_subtree(
     monitoring_offset = max(int(monitoring_offset), 0)
     path_input_mode = kwargs.pop("path_input_mode", "single")
     try:
-        irods_session = get_zone_operator_session(zone, client_user=client_user)
+        irods_session = get_zone_operator_session(zone) # use operator here
     except Exception as e:
         return str(e)
 
