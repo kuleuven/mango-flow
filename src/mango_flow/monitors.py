@@ -144,7 +144,6 @@ def monitor_subtree(
 ):
     path = pathlib.Path(subtree)
     zone = path.parts[1]
-    client_user = kwargs.pop("client_user", None)
     item_type = kwargs.pop("item_type", "data_object")
     monitoring_offset = max(int(monitoring_offset), 0)
     path_input_mode = kwargs.pop("path_input_mode", "single")
@@ -165,8 +164,7 @@ def monitor_subtree(
         previous_run_marker = datetime.datetime.fromisoformat(previous_run_marker.value)
     except Exception as e:
         previous_run_marker = None
-    admin = False if client_user else True
-    subtree_as_collection.metadata(admin=admin).set(
+    subtree_as_collection.metadata(admin=True).set(
         iRODSMeta(
             previous_run_marker_name,
             (datetime.datetime.now(tz=zoneinfo.ZoneInfo("UTC")).isoformat()),
