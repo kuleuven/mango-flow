@@ -119,6 +119,7 @@ class Filename:
         if params is not None:
             self.params |= params
         self.destination_path = invalid_destination_pattern
+        self.default_destination_path = self.jinja_environment.from_string(invalid_destination_pattern)
         self.comments = []
         self.valid = False
 
@@ -184,6 +185,7 @@ class Filename:
             "timestamp": str(datetime.now()),
             "path": self.path,
             "destination_path": self.destination_path,
+            "default_destination_path": self.default_destination_path,
             "message": self.message,
             "succeeded": self.valid,
         }
