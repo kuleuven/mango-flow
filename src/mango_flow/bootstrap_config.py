@@ -39,7 +39,7 @@ def parse_beat_flow_item(item_config: dict) -> dict:
     path_input_mode = item_config["trigger"]["beat"].pop(
         "path_input_mode", "single"
     )  # multi # single is the default, multi means all changed paths are passed in 1 go  into the flow entry point
-
+    use_creation_time = item_config["trigger"]["beat"].pop("use_creation_time", False)
     beatconfig = item_config["trigger"]["beat"]  # delivers task name and schedule
     if type(beatconfig["schedule"]) == str:
         beatconfig["schedule"] = eval(beatconfig["schedule"])
@@ -49,6 +49,7 @@ def parse_beat_flow_item(item_config: dict) -> dict:
         "client_user": client_user,
         "path_input_mode": path_input_mode,
         "monitoring_offset": monitoring_offset,
+        "use_creation_time": use_creation_time,
     }
 
     # for monitoring modified changes, the item type is optional and defaults to data_object in the monitor task

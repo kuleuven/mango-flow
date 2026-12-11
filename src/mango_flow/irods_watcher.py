@@ -15,6 +15,7 @@ def get_modified_data_object_paths(
     modified_since: datetime | None = None,
     max_age: datetime | None = None,
     modified_mode="data_object",
+    use_creation_time: bool = False
 ):
     """
     modified_since must be a datetime.datetime object with TZ set to UTC, as the datime values stored in iRODS are always in UTC
@@ -28,16 +29,17 @@ def get_modified_data_object_paths(
     # only data objects, also avoid the duplicates in the result
     filters += [Criterion("=", DataObject.replica_number, 0)]
     filters += [Like(Collection.name, f"{subtree}%")]
+    time_variable = DataObject.create_time if use_creation_time else DataObject.modify_time
 
     if modified_since:
         if modified_mode == "data_object":
-            filters += [Criterion(">=", DataObject.modify_time, modified_since)]
+            filters += [Criterion(">=", time_variable, modified_since)]
         if modified_mode == "metadata":
             filters += [Criterion(">=", DataObjectMeta.modify_time, modified_since)]
 
     if max_age:
         if modified_mode == "data_object":
-            filters += [Criterion("<=", DataObject.modify_time, max_age)]
+            filters += [Criterion("<=", time_variable, max_age)]
         if modified_mode == "metadata":
             filters += [Criterion("<=", DataObjectMeta.modify_time, max_age)]
 
@@ -67,6 +69,7 @@ def get_modified_collection_paths(
     subtree: str,
     modified_since: datetime | None = None,
     max_age: datetime | None = None,
+    use_creation_time: bool = False
 ):
     """
     modified_since must be a datetime.datetime object with TZ set to UTC, as the datime values stored in iRODS are always in UTC
@@ -79,10 +82,11 @@ def get_modified_collection_paths(
     filters = []
     # only data objects, also avoid the duplicates in the result
     filters += [Like(Collection.name, f"{subtree}%")]
+    time_variable = Collection.create_time if use_creation_time else Collection.modify_time
     if modified_since:
-        filters += [Criterion(">=", Collection.modify_time, modified_since)]
+        filters += [Criterion(">=", time_variable, modified_since)]
     if max_age:
-        filters += [Criterion("<=", Collection.modify_time, max_age)]
+        filters += [Criterion("<=", time_variable, max_age)]
 
     query = (
         Query(session, *objects).filter(*filters).limit(MANGO_FLOW_MONITOR_QUERY_LIMIT)
