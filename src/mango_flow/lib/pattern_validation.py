@@ -119,7 +119,7 @@ class Filename:
         if params is not None:
             self.params |= params
         self.destination_path = invalid_destination_pattern
-        self.default_destination_path = self.jinja_environment.from_string(invalid_destination_pattern)
+        self.default_destination_path = self.jinja_environment.from_string(invalid_destination_pattern).render(**self.params)
         self.comments = []
         self.valid = False
 
